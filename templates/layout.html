@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Study Planner{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+    <style> 
+        body { font-family: 'Inter', sans-serif; } 
+        .fc-event { border: none !important; color: white !important; padding: 4px 6px !important; font-size: 0.8rem !important; }
+        .fc-daygrid-event { white-space: normal !important; }
+        .fc-toolbar-title { font-size: 1.25rem !important; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <nav class="bg-white shadow-sm">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="{{ url_for('landing') }}" class="text-xl font-bold text-indigo-600">🎓 StudyPlanner</a>
+                <div class="flex items-center space-x-4">
+                    {% if session.user_id %}
+                        <a href="{{ url_for('dashboard') }}" class="text-gray-600 hover:text-indigo-600">Dashboard</a>
+                        <!-- New link to Assignments page -->
+                        <a href="{{ url_for('assignments') }}" class="text-gray-600 hover:text-indigo-600">Assignments</a>
+                        <a href="{{ url_for('calendar') }}" class="text-gray-600 hover:text-indigo-600">Calendar</a>
+                        <a href="{{ url_for('analytics') }}" class="text-gray-600 hover:text-indigo-600">Analytics</a>
+                        <a href="{{ url_for('profile') }}" class="text-gray-600 hover:text-indigo-600">Profile</a>
+                        <span class="text-gray-500">Hi, {{ session.username }}!</span>
+                        <a href="{{ url_for('logout') }}" class="bg-red-500 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-red-600">Logout</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="text-gray-600 hover:text-indigo-600">Login</a>
+                        <a href="{{ url_for('register') }}" class="bg-indigo-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-700">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-4 rounded-lg {% if category == 'success' %} bg-green-100 text-green-800 {% elif category == 'warning' %} bg-yellow-100 text-yellow-800 {% elif category == 'danger' %} bg-red-100 text-red-800 {% else %} bg-blue-100 text-blue-800 {% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+.venv/
+env/
+.env
+
+# Database file
+study_planner.db
+
+# User uploads folder
+uploads/
+
+# IDE files
+.idea/
+.vscode/

@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Your Dashboard{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Column -->
+    <div class="lg:col-span-2 space-y-8">
+        <!-- Add Task Form -->
+        <section class="bg-white p-6 rounded-xl shadow-md">
+            <h2 class="text-2xl font-semibold mb-4">Add a New Task</h2>
+            <form action="{{ url_for('add_task') }}" method="POST" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label for="name" class="block text-sm font-medium text-gray-700">Task Name</label><input type="text" name="name" id="name" placeholder="e.g., Chapter 5 Problems" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></div>
+                    <div><label for="subject" class="block text-sm font-medium text-gray-700">Subject</label><input type="text" name="subject" id="subject" placeholder="e.g., Physics" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div><label for="deadline" class="block text-sm font-medium text-gray-700">Deadline</label><input type="date" name="deadline" id="deadline" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></div>
+                    <div><label for="priority" class="block text-sm font-medium text-gray-700">Priority</label><select name="priority" id="priority" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"><option>Medium</option><option>High</option><option>Low</option></select></div>
+                    <div><label for="estimated_pomodoros" class="block text-sm font-medium text-gray-700">Est. Sessions</label><input type="number" name="estimated_pomodoros" id="estimated_pomodoros" value="1" min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></div>
+                </div>
+                <div><label for="notes" class="block text-sm font-medium text-gray-700">Notes</label><textarea name="notes" id="notes" rows="2" placeholder="e.g., Focus on equations 5.3 and 5.4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea></div>
+                <div><label for="resource_link" class="block text-sm font-medium text-gray-700">Resource Link</label><input type="url" name="resource_link" id="resource_link" placeholder="https://example.com/notes.pdf" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></div>
+                <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Add Task</button>
+            </form>
+        </section>
+
+        <!-- Task List -->
+        <section class="bg-white p-6 rounded-xl shadow-md">
+            <h2 class="text-2xl font-semibold mb-4">📋 Your Task List</h2>
+            <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deadline</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th></tr></thead><tbody class="bg-white divide-y divide-gray-200">{% for task in tasks %}{% if task.status == 'To-Do' %}<tr><td class="px-6 py-4"><div class="text-sm font-medium text-gray-900">{{ task.name }}</div><div class="text-sm text-gray-500">{{ task.subject }}</div>{% if task.notes or task.resource_link %}<div class="mt-2 text-xs text-gray-500">{% if task.notes %}<p><strong>Notes:</strong> {{ task.notes }}</p>{% endif %}{% if task.resource_link %}<p><strong>Link:</strong> <a href="{{ task.resource_link }}" target="_blank" class="text-indigo-600 hover:underline">Open</a></p>{% endif %}</div>{% endif %}</td><td class="px-6 py-4 text-sm text-gray-700">{{ task.completed_pomodoros }} / {{ task.estimated_pomodoros }}</td><td class="px-6 py-4 text-sm text-gray-500">{{ task.deadline.split('T')[0] }}</td><td class="px-6 py-4 text-sm font-medium space-x-2"><a href="{{ url_for('complete_session', task_id=task.id) }}" class="text-green-600 hover:text-green-900">Log Session</a><a href="{{ url_for('delete_task', task_id=task.id) }}" class="text-red-600 hover:text-red-900">Delete</a></td></tr>{% endif %}{% else %}<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No active tasks.</td></tr>{% endfor %}</tbody></table></div>
+        </section>
+        
+        <!-- Review List -->
+        <section class="bg-white p-6 rounded-xl shadow-md">
+            <h2 class="text-2xl font-semibold mb-4">🧠 Spaced Repetition Reviews</h2>
+            <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Review Topic</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th></tr></thead><tbody class="bg-white divide-y divide-gray-200">{% for review in reviews %}<tr><td class="px-6 py-4"><div class="text-sm font-medium text-gray-900">{{ review.original_task_name }}</div><div class="text-sm text-gray-500">{{ review.original_subject }}</div></td><td class="px-6 py-4 text-sm text-gray-500">{{ review.review_date }}</td><td class="px-6 py-4 text-sm font-medium"><a href="{{ url_for('complete_review', review_id=review.id) }}" class="text-indigo-600 hover:text-indigo-900">Mark as Reviewed</a></td></tr>{% else %}<tr><td colspan="3" class="px-6 py-4 text-center text-gray-500">No pending reviews.</td></tr>{% endfor %}</tbody></table></div>
+        </section>
+    </div>
+
+    <!-- Right Column: Schedule -->
+    <div class="lg:col-span-1">
+        <section class="bg-white p-6 rounded-xl shadow-md sticky top-8">
+            <h2 class="text-2xl font-semibold mb-4">🗓️ Generated Schedule</h2>
+            <form action="{{ url_for('dashboard') }}" method="POST"><button type="submit" class="w-full bg-green-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out mb-4">✨ Generate My Study Plan</button></form>
+            {% if schedule %}<div class="mb-4"><a href="{{ url_for('calendar') }}" class="block text-center w-full bg-indigo-100 text-indigo-800 font-semibold py-2 px-4 rounded-md hover:bg-indigo-200">View in Calendar</a></div>{% endif %}
+            <div class="max-h-80 overflow-y-auto">
+                {% if schedule %}<ul class="space-y-2">{% for time, activity in schedule %}<li class="p-3 rounded-md {% if 'BREAK' in activity %} bg-blue-50 {% elif 'REVIEW' in activity %} bg-purple-50 {% else %} bg-green-50 {% endif %}"><p class="font-semibold text-sm {% if 'BREAK' in activity %} text-blue-800 {% elif 'REVIEW' in activity %} text-purple-800 {% else %} text-green-800 {% endif %}">{{ time }}</p><p class="text-sm text-gray-700">{{ activity }}</p></li>{% endfor %}</ul>{% else %}<div class="text-center py-8"><p class="text-gray-500">Your generated schedule will appear here.</p></div>{% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}Your Calendar{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Your Study Calendar</h1>
+    <p class="text-lg text-gray-600 mt-1">Here's a visual overview of your generated study plan.</p>
+</div>
+
+<div class="bg-white p-6 rounded-xl shadow-md">
+    <div id='calendar'></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const calendarEl = document.getElementById('calendar');
+        
+        // Data passed from Flask backend
+        const events = {{ events | tojson }};
+
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'timeGridWeek', // Default view
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: events,
+            editable: false, // Don't allow dragging events
+            dayMaxEvents: true, // allow "more" link when too many events
+            eventTimeFormat: { // format the time displayed on events
+                hour: 'numeric',
+                minute: '2-digit',
+                meridiem: 'short'
+            }
+        });
+
+        calendar.render();
+    });
+</script>
+{% endblock %}

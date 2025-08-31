@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+{% block title %}Your Analytics{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Your Study Analytics</h1>
+    <p class="text-lg text-gray-600 mt-1">Here's a breakdown of your study habits. Keep up the great work!</p>
+</div>
+
+{% if not chart_data %}
+    <div class="text-center py-16 bg-white rounded-xl shadow-md">
+        <p class="text-gray-500">No data to analyze yet. Complete some tasks to see your progress!</p>
+    </div>
+{% else %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Tasks Completed Per Day Chart -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-semibold mb-4 text-center">Tasks Completed Per Day</h2>
+        <canvas id="tasksPerDayChart"></canvas>
+    </div>
+
+    <!-- Tasks by Subject Chart -->
+    <div class="bg-white p-6 rounded-xl shadow-md">
+        <h2 class="text-xl font-semibold mb-4 text-center">Tasks by Subject</h2>
+        <div class="max-w-xs mx-auto">
+            <canvas id="tasksBySubjectChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data passed from Flask backend
+    const chartData = {{ chart_data | tojson }};
+
+    // --- Chart 1: Tasks Completed Per Day (Bar Chart) ---
+    const tasksPerDayCtx = document.getElementById('tasksPerDayChart').getContext('2d');
+    const tasksPerDayLabels = chartData.tasks_per_day.map(d => d.completed_at);
+    const tasksPerDayData = chartData.tasks_per_day.map(d => d.count);
+
+    new Chart(tasksPerDayCtx, {
+        type: 'bar',
+        data: {
+            labels: tasksPerDayLabels,
+            datasets: [{
+                label: '# of Tasks Completed',
+                data: tasksPerDayData,
+                backgroundColor: 'rgba(99, 102, 241, 0.6)', // Indigo
+                borderColor: 'rgba(99, 102, 241, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            },
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // --- Chart 2: Tasks by Subject (Doughnut Chart) ---
+    const tasksBySubjectCtx = document.getElementById('tasksBySubjectChart').getContext('2d');
+    const tasksBySubjectLabels = chartData.tasks_by_subject.map(d => d.subject);
+    const tasksBySubjectData = chartData.tasks_by_subject.map(d => d.count);
+
+    new Chart(tasksBySubjectCtx, {
+        type: 'doughnut',
+        data: {
+            labels: tasksBySubjectLabels,
+            datasets: [{
+                label: 'Tasks by Subject',
+                data: tasksBySubjectData,
+                backgroundColor: [
+                    'rgba(99, 102, 241, 0.7)',
+                    'rgba(239, 68, 68, 0.7)',
+                    'rgba(245, 158, 11, 0.7)',
+                    'rgba(16, 185, 129, 0.7)',
+                    'rgba(139, 92, 246, 0.7)',
+                    'rgba(236, 72, 153, 0.7)'
+                ],
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
